@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Herd Up</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: playful farmyard daily puzzle, calm and tidy
+   IDEA: a patchwork meadow of triangle fields seen from above
+   PICTURE: the triangle board, large, animals spaced around each meeting point
+   COLOUR and TYPE: barn red header, meadow greens, straw; Fredoka
+   LAYOUT: title, Easy/Hard, board + side panel; stacks on phones */
+:root{color-scheme:light dark;
+--bg:light-dark(#f6efe0,#1b1612);--ink:light-dark(#2b1d14,#f3e9d8);
+--barn:light-dark(#3f7a2e,#2f5a24);--gold:#e8b21e;--red:#d23b2f;--off:light-dark(#d9cdb8,#4a3f36);--straw:light-dark(#f2d58a,#5b4a23);
+--pen:light-dark(#fffaf0,#2a201b);--line:light-dark(#7d6040,#a4865e);
+--g1:light-dark(#b5d89b,#3d5f2e);--g2:light-dark(#a1cc85,#355428);
+--almost:light-dark(#bfe3a6,#5b8c44);--grass:light-dark(#4f8a3a,#6fae58);--muted:light-dark(#6d5a48,#bfae98)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.5 Fredoka,system-ui,sans-serif;overflow-x:clip}
+header{position:relative;overflow:hidden;background:var(--sky,var(--barn));color:#fff7ea;padding:18px max(16px,calc((100% - 1268px)/2)) 14px;transition:background 1.2s}
+header>*:not(.sky){position:relative;z-index:1}
+/* banner sky follows the player's local time of day */
+header.tod-morning{--sky:linear-gradient(115deg,#3f7a2e 0%,#5d8c35 50%,#c98a35 100%);--hdr:#3f7a2e}
+header.tod-day{--sky:linear-gradient(115deg,#3f7a2e 0%,#4a8a38 60%,#5c9a45 100%);--hdr:#3f7a2e}
+header.tod-evening{--sky:linear-gradient(115deg,#3e5a2a 0%,#8a4a2c 55%,#d4713a 100%);--hdr:#8a4a2c}
+header.tod-night{--sky:linear-gradient(115deg,#10221a 0%,#16303a 55%,#1f3b57 100%);--hdr:#1f3b57}
+.sky{position:absolute;right:0;top:0;height:100%;width:min(560px,62%);pointer-events:none;z-index:0}
+.sky .tw{animation:tw 3s ease-in-out infinite alternate}
+@keyframes tw{from{opacity:.35}to{opacity:1}}
+@media(prefers-reduced-motion:reduce){.sky .tw{animation:none}}
+@media(max-width:600px){.sky{width:44%;height:60%;top:auto;bottom:0;opacity:.85}.sky .cl{display:none}}
+h1{margin:0;font-size:clamp(32px,6vw,48px);line-height:1.05}
+header p{margin:4px 0 0;opacity:.9}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+button{font:600 18px Fredoka,sans-serif;min-height:44px;padding:0 16px;border-radius:22px;border:2px solid transparent;cursor:pointer;color:inherit}
+.tabs button{background:rgba(255,255,255,.16);color:#fff7ea}
+.tabs button[aria-pressed=true]{background:#fff7ea;color:var(--hdr,var(--barn))}
+.alt{background:transparent;border-color:var(--line)}
+button:focus-visible{outline:3px solid var(--grass);outline-offset:2px}
+main{padding:clamp(18px,3vw,36px) 16px;max-width:1300px;margin:0 auto}
+.rules{color:var(--muted);font-size:20px;margin:0 auto 16px;max-width:1268px}
+.play{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:28px;align-items:stretch;max-width:1268px;margin:0 auto}
+#board{width:100%;max-width:900px;display:block;margin:0;touch-action:manipulation;user-select:none}
+#board .tile{cursor:pointer}
+#board .tile:hover polygon{filter:brightness(1.05)}
+.spin{animation:spin .28s ease-out}
+@keyframes spin{from{transform:rotate(-120deg)}to{transform:rotate(0)}}
+@media(prefers-reduced-motion:reduce){.spin{animation:none}}
+.side{display:flex;flex-direction:column;gap:12px}
+.played{max-width:1268px;margin:20px auto 0;font-size:17px;color:var(--muted)}
+.task{background:var(--pen);border:3px solid var(--line);border-radius:16px;padding:12px 14px}
+.task small{color:var(--muted);font-size:14px;display:block}
+.task div{font-size:18px;font-weight:600}
+.stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;text-align:center}
+.stats div{background:var(--pen);border-radius:12px;padding:8px 4px}
+.stats b{display:block;font-size:36px}
+.stats b.low{color:var(--red)}
+.stats span{display:block;line-height:1.2;font-size:16px;color:var(--muted)}
+.stars{text-align:center;font-size:50px;line-height:1;letter-spacing:4px}.stars .g{color:var(--gold)}.stars .r{color:var(--red)}.stars .o{color:var(--off)}
+.over .stars{font-size:40px;margin:6px 0;text-shadow:0 1px 0 rgba(0,0,0,.25)}
+.over{background:var(--grass);color:#fff;border-radius:18px;padding:18px;font-size:18px;text-align:center}
+.over b{display:block;font-size:30px;line-height:1.15}
+.over pre{white-space:pre-wrap;text-align:left;background:rgba(0,0,0,.15);border-radius:10px;padding:8px;font:16px/1.45 Fredoka,sans-serif;margin:12px 0 0}
+.over .row{margin-top:10px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.over button{border-color:#fff;color:#fff}
+.over.pending{background:var(--pen);color:var(--ink);border:3px dashed var(--line)}
+.over.pending span{color:var(--muted)}
+.over button:disabled{opacity:.45;cursor:not-allowed}
+.over.pending button.main{background:var(--off);color:var(--muted)}
+.over.failed{background:var(--red)}
+.over.failed button.main{color:var(--red)}
+.boardwrap{position:relative}
+.zoombar{display:none;justify-content:flex-end;margin:0 0 8px}
+.zoombar button{background:var(--pen);border-color:var(--line)}
+.boardwrap.zoom{overflow:auto;-webkit-overflow-scrolling:touch;border-radius:14px;outline:3px solid var(--line);outline-offset:-3px;max-height:78vh}
+.boardwrap.zoom #board{width:175%;max-width:none}
+.announce{position:absolute;inset:0;display:grid;place-items:center;z-index:3;cursor:pointer}
+.announce[hidden]{display:none}
+.announce .card{background:var(--pen);border:4px solid var(--grass);border-radius:22px;padding:22px 26px;text-align:center;box-shadow:0 14px 40px rgba(0,0,0,.25);max-width:min(90%,380px);animation:pop .45s cubic-bezier(.2,1.4,.4,1)}
+.announce.fail .card{border-color:var(--red)}
+.announce h2{margin:0;font-size:clamp(28px,5vw,40px);line-height:1.1;color:var(--grass)}
+.announce.fail h2{color:var(--red)}
+.announce .big{font-size:44px;line-height:1}
+.announce p{margin:6px 0 0;color:var(--muted)}
+.announce .stars{margin:8px 0 2px}
+.confetti{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.confetti span{position:absolute;top:-40px;font-size:26px;animation:fall 2.4s ease-in forwards}
+@keyframes pop{from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}
+@keyframes fall{to{transform:translateY(720px) rotate(360deg);opacity:0}}
+@media(prefers-reduced-motion:reduce){.announce .card,.confetti span{animation:none}.confetti{display:none}}
+.over button.main{background:#fff;color:var(--grass)}
+[hidden]{display:none!important}
+.next{font-size:17px;color:var(--muted)}
+.note{font-size:15px;color:var(--muted);margin:6px auto 0;max-width:1268px}
+@media(max-width:760px){.zoombar{display:flex}.rules{font-size:18px}main{padding-inline:6px}.rules,.played,.note,.next{padding-inline:8px}.play{grid-template-columns:minmax(0,1fr)}#board{margin-inline:auto}.side{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.over,.stars,.next,.stats{grid-column:1/-1}}
+.hrow{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;justify-content:space-between;margin-top:10px}
+.langs{display:flex;flex-wrap:wrap;gap:6px}
+.tools{display:flex;gap:6px}
+.tools button{min-height:40px;min-width:40px;padding:0 10px;font-size:18px;background:rgba(255,255,255,.14);color:#fff7ea;border-radius:20px}
+.tools button[aria-pressed=true]{background:#fff7ea;color:var(--hdr,var(--barn))}
+.tabs button.locked{opacity:.7}
+.streak{display:block;margin-top:6px;font-weight:600}
+.over.pending .streak{display:none}
+.modal{position:fixed;inset:0;background:rgba(20,30,15,.55);display:grid;place-items:center;padding:16px;z-index:6}
+.modal>div{background:var(--pen);color:var(--ink);border-radius:22px;padding:24px;max-width:420px;width:100%;box-shadow:0 12px 40px rgba(0,0,0,.3);max-height:92vh;overflow:auto}
+.modal h2{margin:0 0 12px;font-size:28px;color:var(--grass);text-align:center}
+.modal .close{display:block;width:100%;margin-top:16px;background:var(--grass);color:#fff}
+.stgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;text-align:center}
+.stgrid div{background:var(--bg);border-radius:12px;padding:10px 4px}
+.stgrid b{display:block;font-size:30px;line-height:1.1}
+.stgrid span{font-size:14px;color:var(--muted);line-height:1.2;display:block}
+.how ol{margin:12px 0 0;padding-left:22px;font-size:17px}
+.how li{margin:6px 0}
+.pdot{display:inline-block;width:14px;height:14px;border-radius:50%;background:var(--almost);border:2px solid var(--line);vertical-align:-2px}
+.demo{display:block;width:220px;max-width:100%;margin:0 auto}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:22px;font-weight:600;z-index:7;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+.langs{display:flex;flex-wrap:wrap;gap:6px;margin-top:0}
+.langs button{min-height:36px;padding:0 10px;font-size:14px;background:rgba(255,255,255,.12);color:#fff7ea;border-radius:18px}
+.langs button[aria-pressed=true]{background:#fff7ea;color:var(--hdr,var(--barn))}
+.welcome{position:fixed;inset:0;background:rgba(20,30,15,.55);display:grid;place-items:center;padding:16px;z-index:5}
+.welcome div{background:var(--pen);border-radius:20px;padding:22px;max-width:360px;width:100%;text-align:center;box-shadow:0 12px 40px rgba(0,0,0,.3)}
+.welcome h2{margin:0 0 4px;font-size:32px;color:var(--barn)}
+.welcome p{margin:0 0 14px;color:var(--muted)}
+.credit{margin-top:4px}
+.welcome .credit{font-size:12px;margin:12px 0 0}
+.welcome button{display:block;width:100%;margin:8px 0;background:var(--barn);color:#fff}
+</style>
+</head>
+<body>
+<header id="hdr"><svg class="sky" id="sky" viewBox="0 0 560 220" preserveAspectRatio="xMaxYMax slice" aria-hidden="true"></svg>
+  <h1>Herd Up</h1>
+  <p id="sub"></p>
+  <div class="tabs" role="group" aria-label="Difficulty">
+    <button id="easy" aria-pressed="true"></button>
+    <button id="hard" aria-pressed="false"></button>
+    <button id="expert" aria-pressed="false"></button>
+  </div>
+  <div class="hrow"><div class="langs" id="langs" role="group" aria-label="Language"></div><div class="tools"><button id="helpB" aria-label="How to play">?</button><button id="statsB" aria-label="Stats">📊</button><button id="soundB" aria-pressed="false" aria-label="Sound">🔇</button></div></div>
+</header>
+<main>
+  <div class="play">
+    <div><div class="zoombar"><button id="zoom" aria-pressed="false"></button></div>
+    <div class="boardwrap" id="boardwrap"><svg id="board" aria-label="Puzzle board"></svg><div class="confetti" id="confetti"></div><div class="announce" id="announce" hidden role="status"><div class="card"><div class="big" id="annIcon"></div><h2 id="annT"></h2><div class="stars" id="annStars"></div><p id="annS"></p><p id="annS2"></p></div></div></div></div>
+    <div class="side">
+      <div class="stats"><div><b id="sTurns">0</b><span id="lTurns"></span></div><div><b id="sGoal">0</b><span id="lGoal"></span></div><div><b id="sMax">0</b><span id="lMax"></span></div></div>
+      <div class="stars" id="stars" aria-live="polite"></div>
+      <div class="over pending" id="over">
+        <b id="overT"></b><div class="stars" id="overStars"></div><span id="overS"></span><span class="streak" id="overStreak"></span>
+        <pre id="shareText"></pre>
+        <div class="row"><button class="main" id="share"></button></div>
+      </div>
+      <div class="next" id="next"></div>
+    </div>
+  </div>
+  <div class="played" id="played"></div>
+  <p class="note credit" id="credit"></p>
+</main>
+<div class="modal how" id="howM" hidden role="dialog" aria-modal="true"><div><h2 id="howT"></h2><svg class="demo" id="demo" viewBox="-70 -14 190 116" aria-hidden="true"></svg><ol><li id="how1"></li><li id="how2"></li><li id="howAlmost"></li><li id="how3"></li></ol><button class="close" id="howGo"></button></div></div>
+<div class="modal" id="statsM" hidden role="dialog" aria-modal="true"><div><h2 id="statsT"></h2><div class="stgrid" id="stGrid"></div><button class="close" id="statsClose"></button></div></div>
+<div class="toast" id="toast" hidden role="status"></div>
+<div class="welcome" id="welcome" hidden><div><h2>Herd Up</h2><p>Language · Langue · Sprache · Lingua · Jazyk</p><div id="welcomeLangs"></div></div></div>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+const AN=['🐷','🐮','🐔','🐑','🐐'];
+const S=100,H=S*Math.sqrt(3)/2,PAD=9;
+const LEVELS={easy:{N:3,K:3},hard:{N:4,K:5},expert:{N:5,K:5}};
+const isSunday=()=>new Date().getDay()===0;
+const START=Date.UTC(2026,10,30);// day #1 = 30 Nov 2026, launch day
+// ---------- translations ----------
+const T={
+en:{name:'English',expert:"Expert",expertSun:"Expert puzzle: every Sunday!",almost:"A pale green dot means almost: just one animal doesn't match yet.",streak:"Streak",sound:"Sound",statsT:"Your stats",sPlayed:"Played",sWin:"Win %",s3:"3 stars",sCur:"Current streak",sBest:"Best streak",howT:"How to play",how1:"Tap a tile to turn it.",how2:"Where corners meet, bring the same animals together: the dot turns green.",how3:"Turn every dot green before you run out of turns.",go:"Let's play!",rank:[['Puzzle solved!','You made it! Try for fewer turns tomorrow.'],['Great job!','Just a few extra turns.'],['Master skills!','Perfect: you reached the goal!']],zin:'🔍 Zoom in',zout:'🔍 Zoom out',max:'Turns left',failT:'Out of turns!',failS:'The animals didn\'t all meet today.',tomorrow:'Come back tomorrow for a new puzzle!',bravo:'Well done!',close:'Close',today:'Today\'s result',hint:'Solve the puzzle to share your score.',credit:'Game created by Sébastien Goumon · © 2026 · All rights reserved',played:'Games played',daily:'Daily puzzle',easy:'Easy',hard:'Hard',turns:'Turns',goal:'Goal',
+  rules:'Tap a tile to turn it and bring the same animals together where the triangle corners meet. The dot then turns green. Turn every dot green to win!',
+  win:'Puzzle solved!',done:'Today\'s puzzle is solved',copy:'Share result',copied:'Copied! Paste it in a message',select:'Select the text above to copy it',
+  next:(h,m)=>`Next puzzle in ${h} h ${m} min`,note:'One puzzle a day — your result is saved in this browser.'},
+fr:{name:'Français',expert:"Expert",expertSun:"Puzzle expert : chaque dimanche !",almost:"Un point vert pâle veut dire presque : un seul animal ne correspond pas encore.",streak:"Série",sound:"Son",statsT:"Tes statistiques",sPlayed:"Jouées",sWin:"% réussies",s3:"3 étoiles",sCur:"Série actuelle",sBest:"Meilleure série",howT:"Comment jouer",how1:"Touche une tuile pour la faire tourner.",how2:"Là où les coins se rencontrent, réunis les mêmes animaux : le point devient vert.",how3:"Rends tous les points verts avant d'épuiser tes tours.",go:"C'est parti !",rank:[['Puzzle résolu !','Réussi ! Vise moins de tours demain.'],['Très bien joué !','Juste quelques tours de plus.'],['Maîtrise parfaite !','Parfait : objectif atteint !']],zin:'🔍 Agrandir',zout:'🔍 Réduire',max:'Tours restants',failT:'Plus de tours !',failS:'Les animaux ne se sont pas tous retrouvés aujourd\'hui.',tomorrow:'Reviens demain pour un nouveau puzzle !',bravo:'Bravo !',close:'Fermer',today:'Résultat du jour',hint:'Résous le puzzle pour partager ton score.',credit:'Jeu créé par Sébastien Goumon · © 2026 · Tous droits réservés',played:'Parties jouées',daily:'Puzzle du jour',easy:'Facile',hard:'Difficile',turns:'Tours',goal:'Objectif',
+  rules:'Touche une tuile pour la faire tourner et réunis les mêmes animaux là où les coins des triangles se rencontrent. Le point devient alors vert. Rends tous les points verts pour gagner !',
+  win:'Puzzle résolu !',done:'Le puzzle du jour est résolu',copy:'Partager le résultat',copied:'Copié ! Colle-le dans un message',select:'Sélectionne le texte ci-dessus pour le copier',
+  next:(h,m)=>`Prochain puzzle dans ${h} h ${m} min`,note:'Un puzzle par jour — ton résultat est enregistré dans ce navigateur.'},
+de:{name:'Deutsch',expert:"Experte",expertSun:"Experten-Rätsel: jeden Sonntag!",almost:"Ein hellgrüner Punkt bedeutet fast: Nur ein Tier passt noch nicht.",streak:"Serie",sound:"Ton",statsT:"Deine Statistik",sPlayed:"Gespielt",sWin:"% gelöst",s3:"3 Sterne",sCur:"Aktuelle Serie",sBest:"Beste Serie",howT:"So wird gespielt",how1:"Tippe auf ein Feld, um es zu drehen.",how2:"Wo sich Ecken treffen, bring gleiche Tiere zusammen: Der Punkt wird grün.",how3:"Mach alle Punkte grün, bevor dir die Züge ausgehen.",go:"Los geht's!",rank:[['Rätsel gelöst!','Geschafft! Morgen mit weniger Zügen?'],['Sehr gut gemacht!','Nur ein paar Züge mehr.'],['Meisterhaft!','Perfekt: Ziel erreicht!']],zin:'🔍 Vergrößern',zout:'🔍 Verkleinern',max:'Züge übrig',failT:'Keine Züge mehr!',failS:'Heute haben sich nicht alle Tiere getroffen.',tomorrow:'Komm morgen wieder für ein neues Rätsel!',bravo:'Super gemacht!',close:'Schließen',today:'Heutiges Ergebnis',hint:'Löse das Rätsel, um dein Ergebnis zu teilen.',credit:'Spiel entwickelt von Sébastien Goumon · © 2026 · Alle Rechte vorbehalten',played:'Gespielte Partien',daily:'Tägliches Rätsel',easy:'Leicht',hard:'Schwer',turns:'Züge',goal:'Ziel',
+  rules:'Tippe auf ein Feld, um es zu drehen, und bring gleiche Tiere dort zusammen, wo sich die Ecken der Dreiecke treffen. Dann wird der Punkt grün. Mach alle Punkte grün, um zu gewinnen!',
+  win:'Rätsel gelöst!',done:'Das heutige Rätsel ist gelöst',copy:'Ergebnis teilen',copied:'Kopiert! In eine Nachricht einfügen',select:'Markiere den Text oben, um ihn zu kopieren',
+  next:(h,m)=>`Nächstes Rätsel in ${h} Std. ${m} Min.`,note:'Ein Rätsel pro Tag – dein Ergebnis wird in diesem Browser gespeichert.'},
+it:{name:'Italiano',expert:"Esperto",expertSun:"Puzzle esperto: ogni domenica!",almost:"Un punto verde chiaro significa quasi: solo un animale non corrisponde ancora.",streak:"Serie",sound:"Suono",statsT:"Le tue statistiche",sPlayed:"Giocate",sWin:"% risolte",s3:"3 stelle",sCur:"Serie attuale",sBest:"Serie migliore",howT:"Come si gioca",how1:"Tocca una tessera per girarla.",how2:"Dove si incontrano gli angoli, riunisci gli stessi animali: il punto diventa verde.",how3:"Rendi verdi tutti i punti prima di finire le mosse.",go:"Giochiamo!",rank:[['Puzzle risolto!','Ce l\'hai fatta! Domani prova con meno mosse.'],['Ottimo lavoro!','Solo qualche mossa in più.'],['Abilità da maestro!','Perfetto: obiettivo raggiunto!']],zin:'🔍 Ingrandisci',zout:'🔍 Riduci',max:'Mosse rimaste',failT:'Mosse finite!',failS:'Oggi gli animali non si sono riuniti tutti.',tomorrow:'Torna domani per un nuovo puzzle!',bravo:'Bravo!',close:'Chiudi',today:'Risultato di oggi',hint:'Risolvi il puzzle per condividere il tuo punteggio.',credit:'Gioco creato da Sébastien Goumon · © 2026 · Tutti i diritti riservati',played:'Partite giocate',daily:'Puzzle del giorno',easy:'Facile',hard:'Difficile',turns:'Mosse',goal:'Obiettivo',
+  rules:'Tocca una tessera per girarla e riunisci gli stessi animali dove si incontrano gli angoli dei triangoli. Il punto diventa verde. Rendi verdi tutti i punti per vincere!',
+  win:'Puzzle risolto!',done:'Il puzzle di oggi è risolto',copy:'Condividi il risultato',copied:'Copiato! Incollalo in un messaggio',select:'Seleziona il testo qui sopra per copiarlo',
+  next:(h,m)=>`Prossimo puzzle tra ${h} h ${m} min`,note:'Un puzzle al giorno: il tuo risultato viene salvato in questo browser.'},
+sk:{name:'Slovenčina',expert:"Expert",expertSun:"Expertná hádanka: každú nedeľu!",almost:"Svetlozelená bodka znamená takmer: ešte nesedí len jedno zviera.",streak:"Séria",sound:"Zvuk",statsT:"Tvoje štatistiky",sPlayed:"Odohrané",sWin:"% vyriešených",s3:"3 hviezdy",sCur:"Aktuálna séria",sBest:"Najlepšia séria",howT:"Ako hrať",how1:"Ťukni na dielik a otoč ho.",how2:"Kde sa stretávajú rohy, zveď rovnaké zvieratá: bodka zozelenie.",how3:"Zazeleň všetky bodky skôr, než ti dôjdu ťahy.",go:"Poďme hrať!",rank:[['Hádanka vyriešená!','Podarilo sa! Zajtra skús menej ťahov.'],['Výborne!','Len pár ťahov navyše.'],['Majstrovský výkon!','Dokonalé: cieľ splnený!']],zin:'🔍 Zväčšiť',zout:'🔍 Zmenšiť',max:'Zostáva ťahov',failT:'Došli ti ťahy!',failS:'Dnes sa všetky zvieratá nestretli.',tomorrow:'Vráť sa zajtra na novú hádanku!',bravo:'Výborne!',close:'Zavrieť',today:'Dnešný výsledok',hint:'Vyrieš hádanku a zdieľaj svoje skóre.',credit:'Hru vytvoril Sébastien Goumon · © 2026 · Všetky práva vyhradené',played:'Odohrané hry',daily:'Denná hádanka',easy:'Ľahká',hard:'Ťažká',turns:'Ťahy',goal:'Cieľ',
+  rules:'Ťukni na dielik, otoč ho a zveď rovnaké zvieratá tam, kde sa stretávajú rohy trojuholníkov. Bodka potom zozelenie. Vyhráš, keď budú zelené všetky bodky!',
+  win:'Hádanka vyriešená!',done:'Dnešná hádanka je vyriešená',copy:'Zdieľať výsledok',copied:'Skopírované! Vlož ho do správy',select:'Označ text vyššie a skopíruj ho',
+  next:(h,m)=>`Ďalšia hádanka o ${h} h ${m} min`,note:'Jedna hádanka denne – tvoj výsledok sa uloží v tomto prehliadači.'}};
+const LOC={en:'en-GB',fr:'fr-CH',de:'de-CH',it:'it-CH',sk:'sk-SK'};
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+let zoomed=false,lang=store.get('herdup-lang'),diff='easy',G,st={},R=Math.random;
+const L=()=>T[lang]||T.en;
+// ---------- seeded randomness: same puzzle for everyone on a given day ----------
+function seeded(str){let h=1779033703^str.length;for(let i=0;i<str.length;i++){h=Math.imul(h^str.charCodeAt(i),3432918353);h=h<<13|h>>>19}
+  let a=h>>>0;return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const rnd=n=>Math.floor(R()*n);
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+const today=()=>{const d=new Date();return`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
+const dayNo=()=>{const[y,m,d]=today().split('-').map(Number);return Math.max(1,Math.round((Date.UTC(y,m-1,d)-START)/864e5)+1)};
+// ---------- triangle geometry ----------
+function geo(N){const vk={},V=[],Tr=[],VT=[];
+  const vid=(a,b)=>{const k=a+','+b;if(!(k in vk)){vk[k]=V.length;V.push([(b-a/2)*S,a*H])}return vk[k]};
+  for(let r=0;r<N;r++){for(let t=0;t<=r;t++)Tr.push({v:[vid(r,t),vid(r+1,t+1),vid(r+1,t)]});
+    for(let t=0;t<r;t++)Tr.push({v:[vid(r,t),vid(r,t+1),vid(r+1,t+1)]})}
+  Tr.forEach((tr,i)=>{tr.c=[0,1].map(d=>(V[tr.v[0]][d]+V[tr.v[1]][d]+V[tr.v[2]][d])/3);tr.v.forEach((v,j)=>(VT[v]=VT[v]||[]).push({t:i,j}))});
+  return{N,V,T:Tr,VT}}
+const pts=t=>G.T[t].v.map(v=>G.V[v].join(',')).join(' ');
+const toward=(p,c,f)=>[p[0]+(c[0]-p[0])*f,p[1]+(c[1]-p[1])*f];
+// icons sit half-way to the tile centre so neighbours around a meeting point never touch
+const icon=(p,s)=>`<text x="${p[0].toFixed(1)}" y="${p[1].toFixed(1)}" font-size="23" text-anchor="middle" dominant-baseline="central">${s}</text>`;
+const cornerAt=(tile,j)=>tile.c[(j-tile.rot+3)%3];
+// ---------- puzzle ----------
+function build(){const lv=LEVELS[diff];R=seeded('herdup-'+today()+'-'+diff);G=geo(lv.N);
+  const kinds=shuffle([0,1,2,3,4]).slice(0,lv.K);let tiles,goal,vA,tries=0;
+  do{if(tries++%20===0)vA=G.V.map(()=>kinds[rnd(lv.K)]);tiles=G.T.map(tr=>({c:tr.v.map(v=>vA[v]),rot:rnd(3)}));goal=tiles.reduce((s,t)=>s+(new Set(t.c).size>1?(3-t.rot)%3:0),0)}while(goal<lv.N*3);
+  return{tiles,goal,kinds}}
+const key=k=>`herdup-${today()}-${diff}${k||''}`;
+const load=k=>{try{return JSON.parse(store.get(key(k)))}catch(e){return null}};
+function start(){const p=build();st={...p,turns:0,done:false,day:today(),last:null};
+  const prog=load('-play');if(prog&&prog.rots&&prog.rots.length===st.tiles.length){prog.rots.forEach((r,i)=>st.tiles[i].rot=r);st.turns=prog.turns}
+  const N=LEVELS[diff].N;$('board').setAttribute('viewBox',`${-N*S/2-PAD} ${-PAD} ${N*S+2*PAD} ${N*H+2*PAD}`);
+  $('stars').hidden=false;$('announce').hidden=true;const res=load();if(res){render(true);showResult(res,true);return}render()}
+// dot state per meeting point: null = not a meeting point, 2 = all match, 1 = almost (all but one match), 0 = not yet
+function herds(){return G.VT.map(l=>{if(l.length<2)return null;const c={};let m=0;l.forEach(o=>{const a=cornerAt(st.tiles[o.t],o.j);c[a]=(c[a]||0)+1;m=Math.max(m,c[a])});return m===l.length?2:(l.length>=3&&m===l.length-1)?1:0})}
+function render(spin){const hs=herds();
+  $('board').innerHTML=G.T.map((tr,i)=>{const c=tr.c;
+    return`<g class="tile${spin===i?' spin':''}" data-t="${i}" style="transform-origin:${c[0]}px ${c[1]}px;transform-box:view-box"><polygon points="${pts(i)}" fill="${i%2?'var(--g2)':'var(--g1)'}" stroke="var(--line)" stroke-width="3" stroke-linejoin="round"/>${tr.v.map((v,j)=>icon(toward(G.V[v],c,.56),AN[cornerAt(st.tiles[i],j)])).join('')}</g>`}).join('')+
+    (st.last!=null&&!st.done?`<polygon points="${pts(st.last)}" fill="none" stroke="var(--gold)" stroke-width="6" stroke-linejoin="round" pointer-events="none"/>`:'')+
+    hs.map((h,v)=>h==null?'':`<circle cx="${G.V[v][0]}" cy="${G.V[v][1]}" r="6" fill="${h===2?'var(--grass)':h===1?'var(--almost)':'var(--pen)'}" stroke="var(--line)" stroke-width="2"/>`).join('');
+  $('sTurns').textContent=st.turns;$('sGoal').textContent=st.goal;{const left=Math.max(0,maxTurns()-st.turns),m=$('sMax');m.textContent=left;m.classList.toggle('low',left<=3)}$('stars').innerHTML=starHTML(starsFor(st.turns,st.goal));
+  if(spin!==true&&!st.done){if(hs.every(h=>h===null||h===2))finish();else if(st.turns>=maxTurns())fail()}}
+// the puzzle fails once turns reach 1.5x the goal: 3 gold within the goal, 2 up to 1.25x, 1 up to 1.5x, a red star for a fail
+const maxTurns=()=>Math.floor(st.goal*1.5);
+function starsFor(t,g){return t<=g?3:t<=g*1.25?2:t<=Math.floor(g*1.5)?1:0}
+const starHTML=n=>n?'<span class="g">★</span>'.repeat(n)+'<span class="o">★</span>'.repeat(3-n):'<span class="r">★</span>';
+const starEmoji=n=>n?'⭐'.repeat(n)+'☆'.repeat(3-n):'🔴';
+function finish(){const res={turns:st.turns,goal:st.goal,stars:starsFor(st.turns,st.goal)};
+  if(!load()){store.set(key(),JSON.stringify(res));countPlay(res)}showResult(load()||res,false);announce(load()||res);snd('win')}
+function fail(){const res={turns:st.turns,goal:st.goal,stars:0,fail:1};
+  if(!load()){store.set(key(),JSON.stringify(res));countPlay(res)}showResult(load()||res,false);announce(load()||res);snd('fail')}
+function setZoom(z){zoomed=z;const w=$('boardwrap');w.classList.toggle('zoom',z);$('zoom').setAttribute('aria-pressed',z);$('zoom').textContent=z?L().zout:L().zin;
+  if(z)requestAnimationFrame(()=>{w.scrollLeft=(w.scrollWidth-w.clientWidth)/2})}
+$('zoom').addEventListener('click',()=>setZoom(!zoomed));
+function announce(r){setZoom(false);const t=L(),a=$('announce');a.classList.toggle('fail',!!r.fail);
+  $('annIcon').textContent=r.fail?'':'🎉';$('annIcon').hidden=!!r.fail;$('annT').textContent=r.fail?t.failT:t.rank[r.stars-1][0];$('annStars').innerHTML=r.fail?'':starHTML(r.stars);
+  $('annS').textContent=r.fail?t.failS:t.rank[r.stars-1][1];$('annS2').textContent=t.tomorrow;a.hidden=false;
+  if(!r.fail&&!matchMedia('(prefers-reduced-motion: reduce)').matches){$('confetti').innerHTML=Array.from({length:22},(_,i)=>`<span style="left:${(i*4.6+Math.random()*3).toFixed(1)}%;animation-delay:${(Math.random()*.8).toFixed(2)}s">${[...st.kinds.map(k=>AN[k]),'⭐','🎉'][i%(st.kinds.length+2)]}</span>`).join('');setTimeout(()=>{$('confetti').innerHTML=''},3500)}}
+$('announce').addEventListener('click',()=>{$('announce').hidden=true})
+function showResult(r,already){st.done=true;$('stars').hidden=true;st.res=r;st.already=already;texts()}
+function shareText(r){return`Herd Up #${dayNo()} · ${L()[diff]} ${st.kinds.map(k=>AN[k]).join('')}\n${starEmoji(r.stars)} ${r.fail?L().failT:`${L().turns}: ${r.turns} · ${L().goal}: ${r.goal}`}${stats().cur?` · 🔥 ${stats().cur}`:''}\nsebastiengoumon.com`}
+// ---------- games played: shared total via your Google Apps Script, or this browser's own count as a fallback ----------
+const GAMES_URL='https://script.google.com/macros/s/AKfycbwdHIJPpFs72nzGyV8tpyNzpOOdUAYuOSstXH7JooSmCM0BL3R_7Mnsb5JzT2WlXVYFgA/exec';// paste the Apps Script web-app address (ending in /exec) between the quotes
+let totalGames=null;
+function localGames(){let n=0;try{for(let i=0;i<localStorage.length;i++)if(/^herdup-\d{4}-\d\d-\d\d-(easy|hard|expert)$/.test(localStorage.key(i)))n++}catch(e){}return n}
+function showPlayed(){$('played').textContent=`👥 ${L().played}: ${totalGames!=null?totalGames:localGames()}`}
+function ask(q){if(!GAMES_URL||typeof fetch!=='function')return;try{fetch(GAMES_URL+(q?'?'+q:'')).then(r=>r.json()).then(j=>{if(typeof j.games==='number'){totalGames=j.games;showPlayed()}}).catch(()=>{})}catch(e){}}
+function countPlay(r){ask(new URLSearchParams({play:1,day:today(),level:diff,turns:r.turns,goal:r.goal,stars:r.stars}).toString());showPlayed()}
+// ---------- language ----------
+function texts(){const t=L();document.documentElement.lang=lang||'en';
+  $('sub').textContent=`${t.daily} #${dayNo()} · ${new Date().toLocaleDateString(LOC[lang]||'en-GB',{weekday:'long',day:'numeric',month:'long'})}`;
+  $('easy').textContent=t.easy;$('hard').textContent=t.hard;
+  $('expert').textContent=isSunday()?t.expert:t.expert+' 🔒';$('expert').classList.toggle('locked',!isSunday());$('expert').title=t.expertSun;
+  $('helpB').setAttribute('aria-label',t.howT);$('helpB').title=t.howT;$('statsB').setAttribute('aria-label',t.statsT);$('statsB').title=t.statsT;$('soundB').setAttribute('aria-label',t.sound);$('soundB').title=t.sound;
+  $('howT').textContent=t.howT;$('how1').textContent=t.how1;$('how2').textContent=t.how2;$('howAlmost').innerHTML='<span class="pdot" aria-hidden="true"></span> '+esc(t.almost);$('how3').textContent=t.how3;$('howGo').textContent=t.go;$('statsT').textContent=t.statsT;$('statsClose').textContent=t.close;
+  if(!$('statsM').hidden)fillStats();
+  $('credit').textContent=t.credit;showPlayed();
+  $('zoom').textContent=zoomed?t.zout:t.zin;
+  $('lTurns').textContent=t.turns;$('lGoal').textContent=t.goal;$('lMax').textContent=t.max;$('share').textContent=t.copy;
+  $('langs').innerHTML=Object.keys(T).map(k=>`<button data-lang="${k}" aria-pressed="${k===lang}">${k.toUpperCase()}</button>`).join('');
+  const o=$('over'),done=!!st.res;o.classList.toggle('pending',!done);o.classList.toggle('failed',!!(st.res&&st.res.fail));$('overStars').hidden=!done||!!st.res.fail;$('shareText').hidden=!done;$('share').disabled=!done;
+  if(!done){$('overT').textContent=t.today;$('overS').textContent=t.hint}
+  if(st.res){$('overT').textContent=st.res.fail?t.failT:st.already?t.done:t.rank[st.res.stars-1][0];$('overStars').innerHTML=starHTML(st.res.stars);
+    $('overS').textContent=st.res.fail?`${t.failS} ${t.tomorrow}`:`${t.turns}: ${st.res.turns} · ${t.goal}: ${st.res.goal}`;$('shareText').textContent=shareText(st.res)}
+  {const c=stats().cur;$('overStreak').textContent=st.res&&c?`🔥 ${t.streak}: ${c}`:''}
+  tick()}
+function setLang(k){lang=k;store.set('herdup-lang',k);$('welcome').hidden=true;texts();if(!store.get('herdup-seen'))showHow()}
+// ---------- countdown ----------
+// ---------- banner sky: morning 6-11, day 11-17, evening 17-21, night 21-6 (player's own clock) ----------
+let lastSky='';
+function sky(){const h=new Date().getHours(),p=h>=6&&h<11?'morning':h>=11&&h<17?'day':h>=17&&h<21?'evening':'night';
+  if(p===lastSky)return;lastSky=p;$('hdr').className='tod-'+p;
+  const hills='<path d="M0 220 C90 170 170 175 250 192 C330 208 420 160 560 168 L560 220Z" fill="rgba(0,0,0,.16)"/><path d="M120 220 C220 190 300 196 380 206 C450 214 500 196 560 198 L560 220Z" fill="rgba(0,0,0,.22)"/>';
+  const cloud=(x,y,k)=>`<g class="cl" fill="rgba(255,255,255,.55)" transform="translate(${x} ${y}) scale(${k})"><ellipse cx="0" cy="0" rx="26" ry="12"/><ellipse cx="20" cy="-8" rx="18" ry="13"/><ellipse cx="38" cy="0" rx="22" ry="11"/></g>`;
+  const sun=(x,y,r,c,g)=>`<circle cx="${x}" cy="${y}" r="${r*2.2}" fill="${g}" opacity=".35"/><circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`;
+  let art='';
+  if(p==='morning')art=sun(470,150,26,'#ffd36b','#ffd36b')+cloud(330,70,1)+hills;
+  else if(p==='day')art=sun(480,52,24,'#fff3b0','#fff3b0')+cloud(300,60,1.1)+cloud(400,110,.8)+hills;
+  else if(p==='evening')art=sun(430,178,32,'#ffb15c','#ff8a3d')+cloud(300,80,.9)+hills;
+  else{const st=[[260,40],[310,90],[350,30],[400,70],[300,150],[380,130],[520,120],[230,110],[440,30],[540,60]];
+    art=st.map(([x,y],i)=>`<circle class="tw" cx="${x}" cy="${y}" r="${i%3?1.6:2.4}" fill="#fff" style="animation-delay:${(i*.37).toFixed(2)}s"/>`).join('')+
+    '<mask id="cres"><rect width="560" height="220" fill="#fff"/><circle cx="492" cy="48" r="24" fill="#000"/></mask><circle cx="480" cy="56" r="26" fill="#f4ecc8" mask="url(#cres)"/>'+hills}
+  $('sky').innerHTML=art}
+function tick(){sky();const n=new Date(),m=new Date(n);m.setHours(24,0,0,0);const s=Math.max(0,Math.floor((m-n)/1000));
+  $('next').textContent=L().next(Math.floor(s/3600),String(Math.floor(s/60)%60).padStart(2,'0'));
+  if(st.day&&st.day!==today()){if(diff==='expert'&&!isSunday())setTabs('easy');st.res=null;start();texts()}}
+// ---------- events ----------
+$('board').addEventListener('click',e=>{const g=e.target.closest('[data-t]');if(!g||st.done)return;const t=+g.dataset.t;st.tiles[t].rot=(st.tiles[t].rot+1)%3;st.turns++;st.last=t;snd('tap');
+  store.set(key('-play'),JSON.stringify({rots:st.tiles.map(x=>x.rot),turns:st.turns}));render(t)});
+// copy the result: modern clipboard first, then the older copy command, which still works inside many embedded frames
+function copyText(txt){
+  const legacy=()=>{const ta=document.createElement('textarea');ta.value=txt;ta.setAttribute('readonly','');ta.style.cssText='position:fixed;top:0;left:0;opacity:0';document.body.appendChild(ta);ta.select();ta.setSelectionRange(0,txt.length);
+    let ok=false;try{ok=document.execCommand('copy')}catch(e){}ta.remove();return ok};
+  if(legacy())return Promise.resolve(true);
+  if(navigator.clipboard&&navigator.clipboard.writeText)return navigator.clipboard.writeText(txt).then(()=>true,()=>false);
+  return Promise.resolve(false)}
+function selectShare(){const r=document.createRange();r.selectNodeContents($('shareText'));const sel=getSelection();sel.removeAllRanges();sel.addRange(r)}
+$('share').addEventListener('click',()=>{copyText($('shareText').textContent).then(ok=>{$('share').textContent=ok?L().copied:L().select;if(!ok)selectShare()})});
+const setTabs=d=>{diff=d;['easy','hard','expert'].forEach(k=>$(k).setAttribute('aria-pressed',k===d))};
+const setDiff=d=>{if(d==='expert'&&!isSunday()){toast(L().expertSun);return}setTabs(d);st.res=null;start();texts()};
+['easy','hard','expert'].forEach(k=>$(k).addEventListener('click',()=>setDiff(k)));
+// ---------- toast ----------
+let toastT;function toast(m){const e=$('toast');e.textContent=m;e.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>{e.hidden=true},2600)}
+// ---------- personal stats and streaks (this browser only) ----------
+function stats(){const days=new Set();let played=0,wins=0,three=0;const di=d=>{const[y,m,dd]=d.split('-').map(Number);return Math.round(Date.UTC(y,m-1,dd)/864e5)};
+  try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i),m=/^herdup-(\d{4}-\d\d-\d\d)-(easy|hard|expert)$/.exec(k);if(!m)continue;let r;try{r=JSON.parse(localStorage.getItem(k))}catch(e){continue}if(!r)continue;
+    played++;if(r.stars>0){wins++;days.add(di(m[1]))}if(r.stars===3)three++}}catch(e){}
+  const td=di(today());let d=days.has(td)?td:td-1,cur=0;while(days.has(d)){cur++;d--}
+  let best=0,run=0,prev=null;[...days].sort((a,b)=>a-b).forEach(x=>{run=prev!==null&&x===prev+1?run+1:1;best=Math.max(best,run);prev=x});
+  return{played,win:played?Math.round(wins/played*100):0,three,cur,best}}
+function fillStats(){const t=L(),s=stats();$('stGrid').innerHTML=[[s.played,t.sPlayed],[s.win+'%',t.sWin],[s.three,t.s3],['🔥 '+s.cur,t.sCur],[s.best,t.sBest]].map(([n,l])=>`<div><b>${n}</b><span>${l}</span></div>`).join('')}
+$('statsB').addEventListener('click',()=>{fillStats();$('statsM').hidden=false});
+$('statsClose').addEventListener('click',()=>{$('statsM').hidden=true});
+$('statsM').addEventListener('click',e=>{if(e.target.id==='statsM')$('statsM').hidden=true});
+// ---------- sounds: synthesised, off by default ----------
+let soundOn=store.get('herdup-sound')==='1',actx=null;
+function snd(kind){if(!soundOn)return;try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();if(actx.state==='suspended')actx.resume();
+  const tone=(f,t0,dur,type,vol)=>{const o=actx.createOscillator(),g=actx.createGain();o.type=type;o.frequency.value=f;const t=actx.currentTime+t0;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g).connect(actx.destination);o.start(t);o.stop(t+dur+.05)};
+  if(kind==='tap')tone(620,0,.07,'triangle',.08);
+  else if(kind==='win')[523,659,784,1047].forEach((f,i)=>tone(f,i*.12,.35,'sine',.12));
+  else if(kind==='fail'){tone(330,0,.3,'sine',.1);tone(247,.22,.45,'sine',.1)}}catch(e){}}
+function soundUI(){$('soundB').textContent=soundOn?'🔊':'🔇';$('soundB').setAttribute('aria-pressed',soundOn)}
+$('soundB').addEventListener('click',()=>{soundOn=!soundOn;store.set('herdup-sound',soundOn?'1':'0');soundUI();snd('tap')});soundUI();
+// ---------- how to play: a looping two-tile demo ----------
+let demoT=null;
+function demoDraw(done,spin){const A=[[0,0],[50,86.6],[-50,86.6]],B=[[0,0],[100,0],[50,86.6]],cA=[0,57.7],cB=[50,28.9];
+  const pigs=AN[0],cow=AN[1],hen=AN[2],bAn=done?[pigs,hen,cow]:[hen,cow,pigs];
+  const ic=(p,c,a)=>{const q=toward(p,c,.5);return`<text x="${q[0]}" y="${q[1]}" font-size="20" text-anchor="middle" dominant-baseline="central">${a}</text>`};
+  const poly=(P,f)=>`<polygon points="${P.map(p=>p.join(',')).join(' ')}" fill="${f}" stroke="var(--line)" stroke-width="3" stroke-linejoin="round"/>`;
+  const dot=(p)=>`<circle cx="${p[0]}" cy="${p[1]}" r="6" fill="${done?'var(--grass)':'var(--pen)'}" stroke="var(--line)" stroke-width="2"/>`;
+  $('demo').innerHTML=poly(A,'var(--g1)')+ic(A[0],cA,pigs)+ic(A[1],cA,cow)+ic(A[2],cA,hen)+
+    `<g class="${spin?'spin':''}" style="transform-origin:${cB[0]}px ${cB[1]}px;transform-box:view-box">${poly(B,'var(--g2)')}${B.map((p,i)=>ic(p,cB,bAn[i])).join('')}</g>`+
+    dot(A[0])+dot(A[1])+(done?'':`<text x="${cB[0]+18}" y="${cB[1]+14}" font-size="26">👆</text>`)}
+function showHow(){$('howM').hidden=false;let ph=0;demoDraw(false);clearInterval(demoT);demoT=setInterval(()=>{ph=(ph+1)%2;demoDraw(ph===1,ph===1)},1600)}
+function hideHow(){$('howM').hidden=true;clearInterval(demoT);store.set('herdup-seen','1')}
+$('helpB').addEventListener('click',showHow);$('howGo').addEventListener('click',hideHow);
+$('howM').addEventListener('click',e=>{if(e.target.id==='howM')hideHow()});
+$('langs').addEventListener('click',e=>{const b=e.target.closest('[data-lang]');if(b)setLang(b.dataset.lang)});
+$('welcomeLangs').innerHTML=Object.keys(T).map(k=>`<button data-lang="${k}">${T[k].name}</button>`).join('');
+$('welcomeLangs').addEventListener('click',e=>{const b=e.target.closest('[data-lang]');if(b)setLang(b.dataset.lang)});
+start();texts();ask();setInterval(tick,30000);
+if(!T[lang]){lang=null;$('welcome').hidden=false}else if(!store.get('herdup-seen'))showHow();
+}
+</script>
+</body>
+</html>
