@@ -161,7 +161,7 @@ main{padding:clamp(18px,3vw,36px) 16px;max-width:1300px;margin:0 auto}
   <div class="played" id="played"></div>
   <p class="note credit" id="credit"></p>
 </main>
-<div class="modal how" id="howM" hidden role="dialog" aria-modal="true"><div><h2 id="howT"></h2><svg class="demo" id="demo" viewBox="-70 -14 190 116" aria-hidden="true"></svg><ol><li id="how1"></li><li id="how2"></li><li id="howAlmost"></li><li id="how3"></li></ol><button class="close" id="howGo"></button></div></div>
+<div class="modal how" id="howM" hidden role="dialog" aria-modal="true"><div><h2 id="howT"></h2><svg class="demo" id="demo" viewBox="-70 -14 190 116" aria-hidden="true"></svg><ol><li id="how1"></li><li id="how2"></li><li id="how3"></li></ol><button class="close" id="howGo"></button></div></div>
 <div class="modal" id="statsM" hidden role="dialog" aria-modal="true"><div><h2 id="statsT"></h2><div class="stgrid" id="stGrid"></div><button class="close" id="statsClose"></button></div></div>
 <div class="toast" id="toast" hidden role="status"></div>
 <div class="welcome" id="welcome" hidden><div><h2>Herd Up</h2><p>Language · Langue · Sprache · Lingua · Jazyk</p><div id="welcomeLangs"></div></div></div>
@@ -236,7 +236,7 @@ function render(spin){const hs=herds();
   $('board').innerHTML=G.T.map((tr,i)=>{const c=tr.c;
     return`<g class="tile${spin===i?' spin':''}" data-t="${i}" style="transform-origin:${c[0]}px ${c[1]}px;transform-box:view-box"><polygon points="${pts(i)}" fill="${i%2?'var(--g2)':'var(--g1)'}" stroke="var(--line)" stroke-width="3" stroke-linejoin="round"/>${tr.v.map((v,j)=>icon(toward(G.V[v],c,.56),AN[cornerAt(st.tiles[i],j)])).join('')}</g>`}).join('')+
     (st.last!=null&&!st.done?`<polygon points="${pts(st.last)}" fill="none" stroke="var(--gold)" stroke-width="6" stroke-linejoin="round" pointer-events="none"/>`:'')+
-    hs.map((h,v)=>h==null?'':`<circle cx="${G.V[v][0]}" cy="${G.V[v][1]}" r="6" fill="${h===2?'var(--grass)':h===1?'var(--almost)':'var(--pen)'}" stroke="var(--line)" stroke-width="2"/>`).join('');
+    hs.map((h,v)=>h==null?'':`<circle cx="${G.V[v][0]}" cy="${G.V[v][1]}" r="6" fill="${h===2?'var(--grass)':'var(--pen)'}" stroke="var(--line)" stroke-width="2"/>`).join('');
   $('sTurns').textContent=st.turns;$('sGoal').textContent=st.goal;{const left=Math.max(0,maxTurns()-st.turns),m=$('sMax');m.textContent=left;m.classList.toggle('low',left<=3)}$('stars').innerHTML=starHTML(starsFor(st.turns,st.goal));
   if(spin!==true&&!st.done){if(hs.every(h=>h===null||h===2))finish();else if(st.turns>=maxTurns())fail()}}
 // the puzzle fails once turns reach 1.5x the goal: 3 gold within the goal, 2 up to 1.25x, 1 up to 1.5x, a red star for a fail
@@ -271,7 +271,7 @@ function texts(){const t=L();document.documentElement.lang=lang||'en';
   $('easy').textContent=t.easy;$('hard').textContent=t.hard;
   $('expert').textContent=isSunday()?t.expert:t.expert+' 🔒';$('expert').classList.toggle('locked',!isSunday());$('expert').title=t.expertSun;
   $('helpL').textContent=t.bHow;$('statsL').textContent=t.bStats;$('soundL').textContent=t.sound;
-  $('howT').textContent=t.howT;$('how1').textContent=t.how1;$('how2').textContent=t.how2;$('howAlmost').innerHTML='<span class="pdot" aria-hidden="true"></span> '+esc(t.almost);$('how3').textContent=t.how3;$('howGo').textContent=t.go;$('statsT').textContent=t.statsT;$('statsClose').textContent=t.close;
+  $('howT').textContent=t.howT;$('how1').textContent=t.how1;$('how2').textContent=t.how2;$('how3').textContent=t.how3;$('howGo').textContent=t.go;$('statsT').textContent=t.statsT;$('statsClose').textContent=t.close;
   if(!$('statsM').hidden)fillStats();
   $('credit').textContent=t.credit;showPlayed();
   $('zoom').textContent=zoomed?t.zout:t.zin;
