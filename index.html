@@ -385,10 +385,15 @@ function tick(){sky();const n=new Date(),m=new Date(n);m.setHours(24,0,0,0);cons
 $('board').addEventListener('click',e=>{const g=e.target.closest('[data-t]');if(!g||st.done)return;const t=+g.dataset.t,pt=st.partner?st.partner[t]:-1;st.tiles[t].rot=(st.tiles[t].rot+1)%3;if(pt>=0)st.tiles[pt].rot=(st.tiles[pt].rot+1)%3;st.turns++;st.last=t;snd('tap');
   store.set(key('-play'),JSON.stringify({rots:st.tiles.map(x=>x.rot),turns:st.turns}));render(pt>=0?[t,pt]:t)});
 // copy the result: modern clipboard first, then the older copy command, which still works inside many embedded frames
-function copyText(txt){
-  const legacy=()=>{const ta=document.createElement('textarea');ta.value=txt;ta.setAttribute('readonly','');ta.style.cssText='position:fixed;top:0;left:0;opacity:0';document.body.appendChild(ta);ta.select();ta.setSelectionRange(0,txt.length);
-    let ok=false;try{ok=document.execCommand('copy')}catch(e){}ta.remove();return ok};
+// copy the result as plain text (messaging apps) plus a rich version where "Herd Up" links to the game page (emails, documents)
+const GAME_URL='https://www.sebastiengoumon.com/games/casual-games/herd-up';
+const shareHTML=txt=>txt.split('\n').map((l,i)=>i===0&&l.startsWith('Herd Up')?`<a href="${GAME_URL}">Herd Up</a>${esc(l.slice(7))}`:esc(l)).join('<br>');
+function copyText(txt){const html=shareHTML(txt);
+  const legacy=()=>{let ok=false;const onCopy=e=>{try{e.clipboardData.setData('text/plain',txt);e.clipboardData.setData('text/html',html);e.preventDefault();ok=true}catch(x){}};
+    const ta=document.createElement('textarea');ta.value=txt;ta.setAttribute('readonly','');ta.style.cssText='position:fixed;top:0;left:0;opacity:0';document.body.appendChild(ta);ta.select();ta.setSelectionRange(0,txt.length);
+    document.addEventListener('copy',onCopy);let done=false;try{done=document.execCommand('copy')}catch(e){}document.removeEventListener('copy',onCopy);ta.remove();return done};
   if(legacy())return Promise.resolve(true);
+  if(navigator.clipboard&&window.ClipboardItem&&navigator.clipboard.write)return navigator.clipboard.write([new ClipboardItem({'text/plain':new Blob([txt],{type:'text/plain'}),'text/html':new Blob([html],{type:'text/html'})})]).then(()=>true,()=>navigator.clipboard.writeText(txt).then(()=>true,()=>false));
   if(navigator.clipboard&&navigator.clipboard.writeText)return navigator.clipboard.writeText(txt).then(()=>true,()=>false);
   return Promise.resolve(false)}
 function selectShare(){const r=document.createRange();r.selectNodeContents($('shareText'));const sel=getSelection();sel.removeAllRanges();sel.addRange(r)}
