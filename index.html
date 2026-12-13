@@ -330,7 +330,7 @@ function announce(r){setZoom(false);const t=L(),a=$('announce'),epic=diff==='exp
     $('confetti').innerHTML=Array.from({length:n},(_,i)=>`<span style="left:${(i*(100/n)+Math.random()*3).toFixed(1)}%;animation-delay:${(Math.random()*(epic?2.6:.8)).toFixed(2)}s">${pool[i%pool.length]}</span>`).join('');setTimeout(()=>{$('confetti').innerHTML=''},len)}}
 $('announce').addEventListener('click',e=>{if(e.target.closest('#annShare'))return;$('announce').hidden=true})
 function showResult(r,already){st.done=true;$('stars').hidden=true;st.res=r;st.already=already;texts()}
-function shareText(r){return`Herd Up #${dayNo()} · ${diff==='expert'&&!r.fail?'🏆 ':''}${L()[diff]} ${st.kinds.map(k=>AN[k]).join('')}\n${starEmoji(r.stars)} ${r.fail?L().failT:`${L().turns}: ${r.turns} · ${L().goal}: ${r.goal}`}${stats().cur?` · 🔥 ${stats().cur}`:''}\nsebastiengoumon.com`}
+function shareText(r){return`Herd Up #${dayNo()} · ${diff==='expert'&&!r.fail?'🏆 ':''}${L()[diff]} ${st.kinds.map(k=>AN[k]).join('')}\n${starEmoji(r.stars)} ${r.fail?L().failT:`${L().turns}: ${r.turns} · ${L().goal}: ${r.goal}`}${stats().cur?` · 🔥 ${stats().cur}`:''}`}
 // ---------- games played: shared total via your Google Apps Script, or this browser's own count as a fallback ----------
 const GAMES_URL='https://script.google.com/macros/s/AKfycbwdHIJPpFs72nzGyV8tpyNzpOOdUAYuOSstXH7JooSmCM0BL3R_7Mnsb5JzT2WlXVYFgA/exec';// paste the Apps Script web-app address (ending in /exec) between the quotes
 let totalGames=null,levelTotals=null;
