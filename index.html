@@ -336,9 +336,9 @@ const GAMES_URL='https://script.google.com/macros/s/AKfycbwdHIJPpFs72nzGyV8tpyNz
 let totalGames=null,levelTotals=null;
 function localGames(){let n=0;try{for(let i=0;i<localStorage.length;i++)if(/^herdup-\d{4}-\d\d-\d\d-(easy|medium|hard|expert)$/.test(localStorage.key(i)))n++}catch(e){}return n}
 function showPlayed(){const t=L();$('played').textContent=`👥 ${t.played}: ${totalGames!=null?totalGames:localGames()}`;
-  // all-time results for the level being played, from the shared sheet: solved / played
-  const lv=levelTotals&&levelTotals[diff]&&levelTotals[diff].played?[diff]:[];
-  $('playedLv').hidden=!lv.length;$('playedLv').textContent=lv.map(k=>`${t[k]}: ${levelTotals[k].solved}/${levelTotals[k].played} ${t.solvedW}`).join(' · ')}
+  // all-time results for the level being played, from the shared sheet: solved / played (0/0 until someone plays it)
+  const lv=levelTotals?[diff]:[];
+  $('playedLv').hidden=!lv.length;$('playedLv').textContent=lv.map(k=>{const x=levelTotals[k]||{played:0,solved:0};return`${t[k]}: ${x.solved}/${x.played} ${t.solvedW}`}).join(' · ')}
 function ask(q){if(!GAMES_URL||typeof fetch!=='function')return;try{fetch(GAMES_URL+(q?'?'+q:'')).then(r=>r.json()).then(j=>{if(typeof j.games==='number'){totalGames=j.games;if(j.levels&&typeof j.levels==='object')levelTotals=j.levels;showPlayed()}}).catch(()=>{})}catch(e){}}
 function countPlay(r){ask(new URLSearchParams({play:1,day:today(),level:diff,turns:r.turns,goal:r.goal,stars:r.stars}).toString());showPlayed()}
 // ---------- language ----------
