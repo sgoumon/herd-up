@@ -215,7 +215,7 @@ const AN=['🐷','🐮','🐔','🐑','🐐','🦆'];
 const S=100,H=S*Math.sqrt(3)/2,PAD=9;
 // hexagon boards of triangle tiles: R = hexagon size (2 = 24 tiles, 3 = 54 tiles), K = animals, scr = share of tiles turned at the start, min = smallest goal
 // pool = animals to choose from, distinct = how often neighbouring corners get different animals (more tiles with three different animals), links = pairs of tiles that turn together
-const LEVELS={easy:{R:1,K:3,scr:1,min:5,pool:5},medium:{R:2,K:3,scr:.45,min:8,pool:5},hard:{R:2,K:6,scr:1,min:14,pool:6,distinct:.85},expert:{R:3,K:6,scr:1,min:30,pool:6,distinct:.85,links:5}};
+const LEVELS={easy:{R:1,K:3,scr:1,min:5,pool:5},medium:{R:2,K:3,scr:.45,min:8,pool:5},hard:{R:2,K:6,scr:1,min:14,pool:6,distinct:.85},expert:{R:2,K:6,scr:1,min:14,pool:6,distinct:.85,links:4}};
 const LINKC=['#f28a24','#3b82e6','#9a55e3','#e2384f','#f2c21b'];// orange, blue, purple, red, yellow: strong and easy to tell apart from the green tiles
 const isSunday=()=>new Date().getDay()===0;
 const START=Date.UTC(2026,10,30);// day #1 = 30 Nov 2026, launch day
