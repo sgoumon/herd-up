@@ -32,7 +32,10 @@ header.tod-night{--sky:linear-gradient(115deg,#10221a 0%,#16303a 55%,#1f3b57 100
 .sky .tw{animation:tw 3s ease-in-out infinite alternate}
 @keyframes tw{from{opacity:.35}to{opacity:1}}
 @media(prefers-reduced-motion:reduce){.sky .tw{animation:none}}
-@media(max-width:600px){.tabs{gap:6px}.tabs button{padding:0 11px;font-size:16px}}
+.menuB{display:none}
+.annShare{margin-top:12px;background:var(--grass);color:#fff}
+.announce.fail .annShare{background:var(--red)}
+
 @media(max-width:600px){.tools{gap:4px}.tools button{padding:0 8px;font-size:13.5px;min-height:38px}#soundL{display:none}}
 @media(max-width:600px){.sky{width:44%;height:60%;top:auto;bottom:0;opacity:.85}.sky .cl{display:none}}
 h1{margin:0;font-size:clamp(32px,6vw,48px);line-height:1.05}
@@ -131,10 +134,36 @@ main{padding:clamp(18px,3vw,36px) 16px;max-width:1300px;margin:0 auto}
 .credit{margin-top:4px}
 .welcome .credit{font-size:12px;margin:12px 0 0}
 .welcome button{display:block;width:100%;margin:8px 0;background:var(--barn);color:#fff}
+/* compact phone layout: banner, board and stats on one screen */
+@media(max-width:600px){
+  header{padding:10px 12px 10px}
+  h1{font-size:28px;padding-right:52px}
+  #sub{font-size:14px;margin-top:2px}
+  header .menuB{display:grid;place-items:center;position:absolute;top:10px;right:10px;z-index:2;width:42px;min-height:42px;padding:0;font-size:24px;line-height:1;background:rgba(255,255,255,.16);color:#fff7ea;border-radius:21px}
+  .menuB[aria-expanded=true]{background:#fff7ea;color:var(--hdr,var(--barn))}
+  .tabs{gap:6px;margin-top:8px}.tabs button{padding:0 11px;font-size:16px;min-height:38px}
+  header .hrow{display:none;margin-top:8px}
+  header.menu-open .hrow{display:flex;flex-direction:column;align-items:flex-start;gap:8px}
+  main{padding-top:8px!important}
+  .play>div:first-child{position:relative}
+  .zoombar{position:absolute;top:0;right:0;z-index:2;margin:0}
+  .zoombar button{min-height:40px;min-width:40px;padding:0;font-size:0}
+  .zoombar button::before{content:'🔍';font-size:20px}
+  .zoombar button[aria-pressed=true]{background:var(--straw)}
+  .side{grid-template-columns:minmax(0,1fr) auto!important;gap:8px;align-items:center}
+  .stats{grid-column:1!important;gap:6px}
+  .stats div{padding:4px 2px}
+  .stats b{font-size:24px}
+  .stats span{font-size:12px}
+  .side>.stars{grid-column:2!important;font-size:24px;letter-spacing:1px}
+  .over.pending{display:none}
+  .over{grid-column:1/-1}
+}
 </style>
 </head>
 <body>
 <header id="hdr"><svg class="sky" id="sky" viewBox="0 0 560 220" preserveAspectRatio="xMaxYMax slice" aria-hidden="true"></svg>
+  <button class="menuB" id="menuB" aria-expanded="false" aria-controls="hrow" aria-label="Menu">⋯</button>
   <h1>Herd Up</h1>
   <p id="sub"></p>
   <div class="tabs" role="group" aria-label="Difficulty">
@@ -143,12 +172,12 @@ main{padding:clamp(18px,3vw,36px) 16px;max-width:1300px;margin:0 auto}
     <button id="hard" aria-pressed="false"></button>
     <button id="expert" aria-pressed="false"></button>
   </div>
-  <div class="hrow"><div class="langs" id="langs" role="group" aria-label="Language"></div><div class="tools"><button id="helpB"><span aria-hidden="true">❓</span> <span id="helpL"></span></button><button id="statsB"><span aria-hidden="true">📊</span> <span id="statsL"></span></button><button id="soundB" aria-pressed="false"><span id="soundI" aria-hidden="true">🔇</span> <span id="soundL"></span></button></div></div>
+  <div class="hrow" id="hrow"><div class="langs" id="langs" role="group" aria-label="Language"></div><div class="tools"><button id="helpB"><span aria-hidden="true">❓</span> <span id="helpL"></span></button><button id="statsB"><span aria-hidden="true">📊</span> <span id="statsL"></span></button><button id="soundB" aria-pressed="false"><span id="soundI" aria-hidden="true">🔇</span> <span id="soundL"></span></button></div></div>
 </header>
 <main>
   <div class="play">
     <div><div class="zoombar"><button id="zoom" aria-pressed="false"></button></div>
-    <div class="boardwrap" id="boardwrap"><svg id="board" aria-label="Puzzle board"></svg><div class="confetti" id="confetti"></div><div class="announce" id="announce" hidden role="status"><div class="card"><div class="big" id="annIcon"></div><h2 id="annT"></h2><div class="stars" id="annStars"></div><p id="annS"></p><p id="annS2"></p></div></div></div></div>
+    <div class="boardwrap" id="boardwrap"><svg id="board" aria-label="Puzzle board"></svg><div class="confetti" id="confetti"></div><div class="announce" id="announce" hidden role="status"><div class="card"><div class="big" id="annIcon"></div><h2 id="annT"></h2><div class="stars" id="annStars"></div><p id="annS"></p><p id="annS2"></p><button class="annShare" id="annShare"></button></div></div></div></div>
     <div class="side">
       <div class="stats"><div><b id="sTurns">0</b><span id="lTurns"></span></div><div><b id="sGoal">0</b><span id="lGoal"></span></div><div><b id="sMax">0</b><span id="lMax"></span></div></div>
       <div class="stars" id="stars" aria-live="polite"></div>
@@ -271,7 +300,7 @@ function announce(r){setZoom(false);const t=L(),a=$('announce');a.classList.togg
   $('annIcon').textContent=r.fail?'':'🎉';$('annIcon').hidden=!!r.fail;$('annT').textContent=r.fail?t.failT:t.rank[r.stars-1][0];$('annStars').innerHTML=r.fail?'':starHTML(r.stars);
   $('annS').textContent=r.fail?t.failS:t.rank[r.stars-1][1];$('annS2').textContent=t.tomorrow;a.hidden=false;
   if(!r.fail&&!matchMedia('(prefers-reduced-motion: reduce)').matches){$('confetti').innerHTML=Array.from({length:22},(_,i)=>`<span style="left:${(i*4.6+Math.random()*3).toFixed(1)}%;animation-delay:${(Math.random()*.8).toFixed(2)}s">${[...st.kinds.map(k=>AN[k]),'⭐','🎉'][i%(st.kinds.length+2)]}</span>`).join('');setTimeout(()=>{$('confetti').innerHTML=''},3500)}}
-$('announce').addEventListener('click',()=>{$('announce').hidden=true})
+$('announce').addEventListener('click',e=>{if(e.target.closest('#annShare'))return;$('announce').hidden=true})
 function showResult(r,already){st.done=true;$('stars').hidden=true;st.res=r;st.already=already;texts()}
 function shareText(r){return`Herd Up #${dayNo()} · ${L()[diff]} ${st.kinds.map(k=>AN[k]).join('')}\n${starEmoji(r.stars)} ${r.fail?L().failT:`${L().turns}: ${r.turns} · ${L().goal}: ${r.goal}`}${stats().cur?` · 🔥 ${stats().cur}`:''}\nsebastiengoumon.com`}
 // ---------- games played: shared total via your Google Apps Script, or this browser's own count as a fallback ----------
@@ -289,6 +318,7 @@ function texts(){const t=L();document.documentElement.lang=lang||'en';
   $('helpL').textContent=t.bHow;$('statsL').textContent=t.bStats;$('soundL').textContent=t.sound;
   $('howT').textContent=t.howT;$('how1').textContent=t.how1;$('how2').textContent=t.how2;$('how3').textContent=t.how3;$('howGo').textContent=t.go;$('statsT').textContent=t.statsT;$('statsClose').textContent=t.close;
   if(!$('statsM').hidden)fillStats();
+  $('annShare').textContent=t.copy;
   $('credit').textContent=t.credit;showPlayed();
   $('zoom').textContent=zoomed?t.zout:t.zin;
   $('lTurns').textContent=t.turns;$('lGoal').textContent=t.goal;$('lMax').textContent=t.max;$('share').textContent=t.copy;
@@ -331,9 +361,11 @@ function copyText(txt){
   return Promise.resolve(false)}
 function selectShare(){const r=document.createRange();r.selectNodeContents($('shareText'));const sel=getSelection();sel.removeAllRanges();sel.addRange(r)}
 $('share').addEventListener('click',()=>{copyText($('shareText').textContent).then(ok=>{$('share').textContent=ok?L().copied:L().select;if(!ok)selectShare()})});
+$('annShare').addEventListener('click',()=>{copyText($('shareText').textContent).then(ok=>{$('annShare').textContent=ok?L().copied:L().select})});
 const setTabs=d=>{diff=d;['easy','medium','hard','expert'].forEach(k=>$(k).setAttribute('aria-pressed',k===d))};
 const setDiff=d=>{if(d==='expert'&&!isSunday()){toast(L().expertSun);return}setTabs(d);st.res=null;start();texts()};
 ['easy','medium','hard','expert'].forEach(k=>$(k).addEventListener('click',()=>setDiff(k)));
+$('menuB').addEventListener('click',()=>{const o=$('hdr').classList.toggle('menu-open');$('menuB').setAttribute('aria-expanded',o)});
 // ---------- toast ----------
 let toastT;function toast(m){const e=$('toast');e.textContent=m;e.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>{e.hidden=true},2600)}
 // ---------- personal stats and streaks (this browser only) ----------
